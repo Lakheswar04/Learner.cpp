@@ -44,6 +44,17 @@ section{padding:85px 0;scroll-margin-top:70px}
 h1,h2,h3{font-family:"Space Grotesk";line-height:1.2}
 h1{font-size:clamp(42px,7vw,76px);margin-bottom:20px}
 .gradient-text{background:linear-gradient(90deg,var(--pink),var(--orange),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .typing-cursor {
+  display: inline-block;
+  color: var(--cyan);
+  animation: cursorBlink 0.7s infinite;
+}
+
+@keyframes cursorBlink {
+  50% {
+    opacity: 0;
+  }
+}
 .hero-description{max-width:620px;color:var(--muted);font-size:17px;margin-bottom:28px}
 .buttons{display:flex;gap:14px;flex-wrap:wrap}
 .btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:700;transition:.25s;border:1px solid var(--border)}
@@ -342,6 +353,20 @@ if (portfolioData.linkedin) {
 
 document.getElementById("currentYear").textContent =
   new Date().getFullYear();
+  const typingName = "Lakheswar Sahoo";
+const typingElement = document.getElementById("typing-name");
+
+let typingIndex = 0;
+
+function typeName() {
+  if (typingIndex < typingName.length) {
+    typingElement.textContent += typingName.charAt(typingIndex);
+    typingIndex++;
+    setTimeout(typeName, 120);
+  }
+}
+
+typeName();
 </script>
 
 </body>
