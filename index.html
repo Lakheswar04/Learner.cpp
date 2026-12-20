@@ -63,6 +63,37 @@ h1{font-size:clamp(42px,7vw,76px);margin-bottom:20px}
 .btn:hover{transform:translateY(-3px)}
 .profile-card{background:linear-gradient(145deg,rgba(255,101,179,.18),rgba(101,230,223,.12));border:1px solid var(--border);border-radius:28px;padding:25px;text-align:center}
 .profile-photo{width:220px;height:220px;margin:auto;border-radius:50%;border:4px solid var(--cyan);object-fit:cover;background:var(--panel);object-position: center}
+  .shatter-photo {
+  width: 220px;
+  height: 220px;
+  margin: auto;
+  position: relative;
+  overflow: visible;
+}
+  .shatter-photo .profile-photo {
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.4s ease;
+}
+
+.shatter-piece {
+  position: absolute;
+  width: 20%;
+  height: 20%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  z-index: 2;
+  transition: transform 0.8s ease, opacity 0.8s ease;
+}
+
+.shatter-photo.shattered .profile-photo {
+  opacity: 0;
+}
+
+.shatter-photo.shattered .shatter-piece {
+  opacity: 1;
+  transform: translate(var(--x), var(--y)) rotate(25deg);
+}
 .profile-fallback{width:220px;height:220px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:65px;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--pink))}
 .profile-caption{color:var(--muted);margin-top:18px;font-size:14px}
 .section-heading{margin-bottom:35px}
@@ -142,9 +173,13 @@ footer{padding:25px 0;border-top:1px solid var(--border);text-align:center;color
     </div>
 
     <div class="profile-card">
-      <img src="IMG_20261219_235257.png" alt="Lakheswar Sahoo"
-           class="profile-photo"
-           onerror="this.style.display='none';document.getElementById('photoFallback').style.display='grid'">
+     <div class="shatter-photo" id="shatterPhoto">
+  <img src="IMG_20261219_235257.png"
+       alt="Lakheswar Sahoo"
+       class="profile-photo"
+       id="mainProfilePhoto"
+       onerror="this.style.display='none';document.getElementById('photoFallback').style.display='grid'">
+</div>
       <div class="profile-fallback" id="photoFallback" style="display:none">LS</div>
       <p class="profile-caption">Computer Science Engineering Student</p>
     </div>
@@ -367,6 +402,74 @@ function typeName() {
 }
 
 typeName();
+  const shatterPhoto = document.getElementById("shatterPhoto");
+const originalPhoto = document.getElementById("mainProfilePhoto");
+
+if (shatterPhoto && originalPhoto) {
+  const pieces = 25;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  function createPieces() {
+    canvas.width = originalPhoto.naturalWidth;
+    canvas.height = originalPhoto.naturalHeight;
+
+    const size = canvas.width / 5;
+
+    for (let i = 0; i < pieces; i++) {
+      const piece = document.createElement("div");
+      piece.className = "shatter-piece";
+
+      const col = i % 5;
+      const row = Math.floor(i / 5);
+
+      piece.style.backgroundImage = `url("${originalPhoto.src}")`;
+      piece.style.backgroundSize = "220px 220px";
+      piece.style.backgroundPosition =
+        `${-col * 44}px ${-row * 44}px`;
+
+      piece.style.left = `${col * 20}%`;
+      piece.style.top = `${row * 20}%`;
+
+      piece.style.setProperty("--x", `${(col - 2) * 90}px`);
+      piece.style.setProperty("--y", `${(row - 2) * 90}px`);
+
+      shatterPhoto.appendChild(piece);
+    }
+  }
+
+  originalPhoto.onload = createPieces;
+
+  if (originalPhoto.complete && originalPhoto.naturalWidth) {
+    createPieces();
+  }
+
+ function updateShatter() {
+  const rect = shatterPhoto.getBoundingClientRect();
+
+  const progress = Math.max(
+    0,
+    Math.min(1, -rect.top / 300)
+  );
+
+  originalPhoto.style.opacity = 1 - progress;
+
+  const allPieces = shatterPhoto.querySelectorAll(".shatter-piece");
+
+  allPieces.forEach((piece) => {
+    const x = parseFloat(piece.style.getPropertyValue("--x"));
+    const y = parseFloat(piece.style.getPropertyValue("--y"));
+
+    piece.style.opacity = progress;
+
+    piece.style.transform =
+      `translate(${x * progress}px, ${y * progress}px) rotate(${25 * progress}deg)`;
+  });
+}
+
+window.addEventListener("scroll", updateShatter);
+updateShatter();
+}
 </script>
 
 </body>
